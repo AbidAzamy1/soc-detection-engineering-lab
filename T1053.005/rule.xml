@@ -1,0 +1,68 @@
+<!--
+  Custom Wazuh detection rule for MITRE ATT&CK T1053.005 (Scheduled Task/Job: Scheduled Task)
+
+  WHY THIS RULE EXISTS
+  ---------------------
+  Before this rule was added, running Atomic Red Team's T1053.005 Test #1
+  ("Scheduled Task Startup Script") produced alerts, but none of them
+  actually said "a scheduled task was created." Two generic rules fired
+  incidentally instead:
+
+    - Rule 92154 ("Process loaded taskschd.dll module...") — a Sysmon
+      Event ID 7 (image/DLL load) rule. It fires any time ANY process
+      loads the Task Scheduler COM API, which happens constantly for
+      completely unrelated, legitimate reasons (e.g. taskhostw.exe
+      running any already-scheduled task on the box).
+    - A generic "Suspicious Windows cmd shell execution" rule — also not
+      specific to this technique, just a broad cmd.exe heuristic.
+
+  Both are examples of visibility without usable detection: telemetry
+  existed, but nothing told an analyst what had actually happened. A rule
+  name/description that doesn't describe the real event is actively
+  misleading during investigation, not just imprecise.
+
+  THE FIX
+  -------
+  This rule matches Sysmon Event ID 1 (process creation) specifically on
+  schtasks.exe AND a command line containing "/create" — this is the
+  actual artifact of scheduled task creation, not an incidental side
+  effect. Rule 100101 fired correctly on re-test with a clear,
+  technique-specific description.
+
+  DEPLOYMENT NOTE / PAST MISTAKE
+  -------------------------------
+  When this file was first edited for a different rule (T1202, rule
+  100100), a new <group> block was pasted INSIDE the existing <group>
+  instead of after its closing </group> tag. That is invalid XML and
+  crashed wazuh-analysisd entirely (visible in
+  /var/ossec/logs/ossec.log as "ERROR: Invalid configuration. 'group'
+  is not a valid element."). Every rule added to this file must be its
+  own top-level <group name="local,">...</group> block, placed strictly
+  after any prior group's closing tag — never nested.
+
+  NOT YET IMPLEMENTED (documented here so it isn't lost)
+  -------------------------------------------------------
+  This lab also discovered several pre-existing, legitimate scheduled
+  tasks (OneDrive, Microsoft Edge Update) that would also match this
+  rule's conditions whenever those tasks are recreated/repaired. An
+  exception for them was deliberately NOT added here, because the
+  obvious anchors (the task's self-reported "Author" field, or its
+  name) are attacker-controlled and spoofable. A more durable version of
+  this rule would exclude only an EXACT, full binary path combined with
+  a valid code-signing check (confirmed via Properties > Digital
+  Signatures that OneDriveStandaloneUpdater.exe is signed by "Microsoft
+  Corporation"), ideally paired with File Integrity Monitoring on that
+  specific path as an independent tripwire if it's ever replaced. See
+  README.md "Limitations and Potential Improvements" for details.
+-->
+<group name="local,">
+  <rule id="100101" level="10">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\schtasks\.exe</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/create</field>
+    <description>Scheduled task created via schtasks.exe - T1053.005</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+</group>
