@@ -1,0 +1,22 @@
+<!--
+  Custom Wazuh detection rule for MITRE ATT&CK T1202 — Indirect Command Execution.
+
+  Background: Sysmon correctly captured pcalua.exe spawning calc.exe, and Wazuh
+  was ingesting the event, but no existing rule matched it, so nothing alerted.
+  This rule closes that gap by matching on the parent process image.
+
+  Deployment note: this block must sit in its OWN <group> element, placed
+  AFTER any existing <group> in local_rules.xml closes — never nested inside
+  one. Nesting <group> inside <group> is invalid and will crash wazuh-analysisd
+  with: "ERROR: Invalid configuration. 'group' is not a valid element."
+-->
+<group name="local,">
+  <rule id="100100" level="10">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\pcalua\.exe</field>
+    <description>Indirect Command Execution via pcalua.exe (Program Compatibility Assistant) - T1202</description>
+    <mitre>
+      <id>T1202</id>
+    </mitre>
+  </rule>
+</group>
