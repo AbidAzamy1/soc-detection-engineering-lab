@@ -1,0 +1,12 @@
+<group name="local,">
+  <rule id="100102" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^PowerShell\.EXE$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)-(e|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)\s</field>
+    <options>no_full_log</options>
+    <description>PowerShell executed with an encoded command switch, any abbreviation (T1059.001) - independent of parent process</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+</group>
