@@ -14,6 +14,7 @@ Built in VirtualBox: a Windows 11 endpoint (Sysmon + Wazuh Agent) forwarding tel
 |---|---|---|---|---|
 | 1 | [T1202](https://attack.mitre.org/techniques/T1202/) | Indirect Command Execution (pcalua.exe) | Detection gap found and fixed | [`T1202/`](T1202/) |
 | 2 | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Scheduled Task/Job: Scheduled Task | Detection gap found and fixed | [`T1053.005/`](T1053.005/) |
+| 3 | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | Command and Scripting Interpreter: PowerShell (Encoded Command Switch Abbreviation) | Detection gap found and fixed | [`T1059.001/`](T1059.001/) |
 
 More tests will be added here as they're completed, each in its own dated entry so the progression over time stays visible.
 
