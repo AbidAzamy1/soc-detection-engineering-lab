@@ -1,0 +1,13 @@
+<group name="local,">
+  <rule id="100103" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\powershell\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\cmd\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\\(Temp|AppData\\Local\\Temp|AppData\\Roaming|Downloads|Desktop|Public|ProgramData)\\.*\.(bat|cmd|ps1|vbs|js|wsf|exe|dll)\b</field>
+    <options>no_full_log</options>
+    <description>PowerShell spawned cmd.exe to execute a script/executable located in a commonly-abused user-writable folder (Temp, AppData, Downloads, Desktop, Public, or ProgramData) - T1059.003</description>
+    <mitre>
+      <id>T1059.003</id>
+    </mitre>
+  </rule>
+</group>
